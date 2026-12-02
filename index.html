@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BruitX</title>
+    <meta name="theme-color" content="#05060a" />
+    <meta
+      name="description"
+      content="BruitX — @bruiiiit | Liquid Glass bio page"
+    />
+    <link
+      id="dynamic-favicon"
+      rel="icon"
+      type="image/png"
+      href="https://cdn.discordapp.com/avatars/1043565813577293965/93bbc753cd25feb049d8a0114f7996df.png?size=128"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Rich Volumetric Liquid Background (creates genuine refraction through glass) -->
+    <div class="bg-ambient" aria-hidden="true">
+      <div class="bg-mesh"></div>
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+    </div>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div class="bg-noise" aria-hidden="true"></div>
+    <div id="scanlines" class="bg-scanlines" aria-hidden="true"></div>
+
+    <!-- Custom Cursor (Desktop Pointer Only) -->
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+      <svg class="cursor-svg" viewBox="0 0 28 28" fill="none">
+        <path
+          class="cursor-shape"
+          d="M4.5 3.5L22.5 13.2L14.2 15.8L10.8 23.8L4.5 3.5Z"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+
+    <!-- Splash Screen ("click to enter...") -->
+    <div
+      id="splash-screen"
+      class="splash-screen"
+      role="button"
+      tabindex="0"
+      aria-label="Click to enter profile"
+    >
+      <div class="splash-pill">
+        <span class="splash-bracket">[</span>
+        <span id="splash-text" class="splash-text">click to enter...</span>
+        <span class="splash-bracket">]</span>
+      </div>
+    </div>
+
+    <!-- Top-Left Volume HUD -->
+    <button
+      id="volume-hud"
+      class="volume-hud liquid-surface"
+      type="button"
+      title="Toggle Audio"
+      aria-label="Toggle Audio"
+    >
+      <svg
+        id="volume-icon-on"
+        class="icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <svg
+        id="volume-icon-off"
+        class="icon hidden"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+    </button>
+
+    <!-- Main Content -->
+    <main class="stage">
+      <div class="tilt-wrapper">
+        <section id="profile-card" class="profile-card" aria-label="Profile Card">
+          <!-- Full-card clipped layer for banner + dynamic liquid specular glare -->
+          <div class="card-glass-clip" aria-hidden="true">
+            <div id="card-banner" class="card-banner">
+              <div class="card-banner-overlay"></div>
+            </div>
+            <div id="card-glare" class="card-glare"></div>
+          </div>
+
+          <!-- Dynamic Specular Liquid Rim -->
+          <div id="glass-rim" class="glass-rim" aria-hidden="true"></div>
+
+          <div class="card-body">
+            <!-- Avatar & Identity -->
+            <header class="profile-header">
+              <div id="parallax-avatar" class="avatar-wrap">
+                <div class="avatar-glow"></div>
+                <img
+                  id="profile-avatar"
+                  class="profile-avatar"
+                  src="https://cdn.discordapp.com/avatars/1043565813577293965/93bbc753cd25feb049d8a0114f7996df.png?size=512"
+                  alt="BruitX Avatar"
+                />
+                <img
+                  id="avatar-decoration"
+                  class="avatar-decoration hidden"
+                  src=""
+                  alt=""
+                  aria-hidden="true"
+                />
+                <span
+                  id="avatar-status-dot"
+                  class="status-dot status-online"
+                  title="Discord Status"
+                ></span>
+              </div>
+
+              <div id="parallax-identity" class="identity">
+                <div class="name-row">
+                  <h1 id="profile-name" class="profile-name">
+                    <span id="profile-name-text">BruitX</span>
+                    <span id="sparkles-layer" class="sparkles-layer" aria-hidden="true"></span>
+                  </h1>
+                </div>
+
+                <div class="handle-row">
+                  <button
+                    id="copy-handle-btn"
+                    class="handle-pill liquid-pill"
+                    type="button"
+                    title="Copy Discord username"
+                  >
+                    <span id="profile-handle">@bruiiiit</span>
+                    <svg
+                      class="copy-mini-icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  </button>
+
+                  <div id="badges-row" class="badges-row liquid-pill" aria-label="Badges"></div>
+                </div>
+              </div>
+            </header>
+
+            <!-- Typewriter Bio -->
+            <div class="bio-box">
+              <p class="bio-text">
+                <span id="bio-typewriter"></span><span class="bio-cursor" aria-hidden="true">|</span>
+              </p>
+            </div>
+
+            <!-- Location Pills -->
+            <div class="meta-row">
+              <span id="meta-location" class="meta-pill liquid-pill" title="Country">
+                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span id="location-text">Germany</span>
+              </span>
+
+              <span id="meta-city" class="meta-pill liquid-pill" title="City">
+                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span id="city-text">Berlin</span>
+              </span>
+            </div>
+
+            <!-- Social Links (TikTok, Spotify) -->
+            <nav id="socials-row" class="socials-row" aria-label="Links"></nav>
+
+            <!-- Featured Link Cards -->
+            <div id="featured-links" class="featured-links"></div>
+
+            <!-- Music Player -->
+            <div id="music-player" class="music-player liquid-inner">
+              <div class="music-top">
+                <div class="music-art" aria-hidden="true">
+                  <div class="eq-bars" id="eq-bars">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+
+                <div class="music-meta">
+                  <div id="music-title" class="music-title">Jezioro szczęścia</div>
+                  <div id="music-artist" class="music-artist">Bajm</div>
+                </div>
+
+                <div class="music-controls">
+                  <button
+                    id="music-prev"
+                    class="music-btn"
+                    type="button"
+                    title="Previous Track"
+                    aria-label="Previous Track"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                    </svg>
+                  </button>
+                  <button
+                    id="music-play"
+                    class="music-btn music-btn-primary"
+                    type="button"
+                    title="Play / Pause"
+                    aria-label="Play or Pause"
+                  >
+                    <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                    </svg>
+                  </button>
+                  <button
+                    id="music-next"
+                    class="music-btn"
+                    type="button"
+                    title="Next Track"
+                    aria-label="Next Track"
+                  >
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="music-bottom">
+                <span id="music-time-current" class="music-time">0:00</span>
+                <input
+                  id="music-progress"
+                  class="music-range"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  aria-label="Track progress"
+                />
+                <span id="music-time-total" class="music-time">0:00</span>
+                <input
+                  id="music-volume"
+                  class="music-volume"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0.45"
+                  title="Volume"
+                  aria-label="Volume"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast liquid-pill" role="status" aria-live="polite"></div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
