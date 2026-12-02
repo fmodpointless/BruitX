@@ -1,0 +1,42 @@
+name: Update Discord OG Embed Image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config.js"
+      - "scripts/generate_og.py"
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-og:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install --no-cache-dir pillow
+
+      - name: Generate OG embed image from live Discord data
+        run: python scripts/generate_og.py
+
+      - name: Commit updated OG image if changed
+        run: |
+          if ! git diff --quiet assets/og-card.png || [ -n "$(git status --porcelain assets/og-card.png)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/og-card.png
+            git commit -m "chore: update og-card.png from Discord profile"
+            git push
+          fi
